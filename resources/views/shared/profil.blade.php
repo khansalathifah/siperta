@@ -1,0 +1,6 @@
+@extends('layouts.app')
+@section('title','Profil Akun | SIPERTA')
+@section('heading','Profil Akun')
+@section('content')
+<div class="max-w-3xl bg-white border border-slate-100 rounded-2xl p-7 shadow-sm"><div class="flex items-center gap-4 pb-6 border-b"><div class="w-14 h-14 rounded-2xl bg-[#D6E4F0] text-[#163172] grid place-items-center text-2xl font-extrabold">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</div><div><h2 class="text-xl font-extrabold text-[#163172]">{{ auth()->user()->name }}</h2><p class="text-sm text-slate-500">{{ auth()->user()->email }}</p></div></div><div class="grid sm:grid-cols-2 gap-5 pt-6">@foreach(['Role'=>ucfirst($role),'Nama'=>auth()->user()->name,'Email / Username'=>auth()->user()->email] as $label=>$value)<div><p class="text-xs uppercase tracking-wider text-slate-400">{{ $label }}</p><p class="font-semibold text-slate-700 mt-1">{{ $value }}</p></div>@endforeach @if($profile) @foreach((array)$profile as $key=>$value) @if(!in_array($key,['id','user_id','created_at','updated_at']))<div><p class="text-xs uppercase tracking-wider text-slate-400">{{ ucfirst(str_replace('_',' ',$key)) }}</p><p class="font-semibold text-slate-700 mt-1">{{ is_bool($value) ? ($value ? 'Aktif' : 'Tidak aktif') : ($value ?? '-') }}</p></div>@endif @endforeach @endif</div></div>
+@endsection

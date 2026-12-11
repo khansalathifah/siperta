@@ -1,81 +1,147 @@
+
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login — SIPERTA</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-</head><body class="min-h-screen flex items-center justify-center bg-[#ebe7f8] px-4 py-6 font-['Plus_Jakarta_Sans',sans-serif] text-[#1c192b]">
-  <main class="w-full max-w-[430px] rounded-[32px] bg-gradient-to-br from-[#f3effd] to-[#e9e4f7] p-7 sm:p-9 shadow-[14px_14px_28px_rgba(163,152,204,0.45),-14px_-14px_28px_rgba(255,255,255,0.9)]">
-    
-    <!-- Header -->
-    <header class="text-center mb-8">
-      <div class="inline-flex items-center justify-center rounded-full bg-[#e6e1f5] px-4 py-1.5 mb-4 shadow-[inset_3px_3px_6px_rgba(163,152,204,0.45),inset_-3px_-3px_6px_rgba(255,255,255,0.9)]">
-        <span class="text-xs font-bold tracking-wider uppercase text-[#6728d8]">SIPERTA</span>
-      </div>
-      <h1 class="text-[28px] sm:text-[30px] font-bold tracking-tight text-[#1c192b] mb-2">
-        Login Akun
-      </h1>
-      <p class="text-sm text-[#6e6a85]">
-        Gunakan email <span class="font-medium text-[#544f6b]">@student</span>, <span class="font-medium text-[#544f6b]">@dosen</span>, atau <span class="font-medium text-[#544f6b]">@admin</span>
-      </p>
-    </header>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login SIPERTA</title>
 
-    <!-- Alert Error -->
-    @if ($errors->any())
-      <div class="mb-5 rounded-2xl bg-red-100/80 px-4 py-3 text-center text-xs font-medium text-red-700 shadow-[inset_2px_2px_5px_rgba(185,28,28,0.12)]">
-        {{ $errors->first() }}
-      </div>
-    @endif
+    <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Form Login -->
-    <form action="{{ route('login.proses') }}" method="POST" class="flex flex-col gap-4">
-      @csrf
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+</head>
 
-      <div>
-        <input
-          type="email"
-          name="email"
-          value="{{ old('email') }}"
-          placeholder="Email"
-          required
-          autofocus
-          autocomplete="email"
-          class="w-full h-[54px] rounded-2xl bg-[#e6e1f5] px-5 text-[15px] font-medium text-[#1c192b] placeholder-[#8a869e] outline-none shadow-[inset_4px_4px_9px_rgba(163,152,204,0.45),inset_-4px_-4px_9px_rgba(255,255,255,0.9)] focus:ring-2 focus:ring-[#7c3aed]/40 transition"
-        />
-      </div>
+<body class="min-h-screen bg-[#F6F6F6] font-['Plus_Jakarta_Sans'] flex items-center justify-center p-5">
 
-      <div>
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          required
-          autocomplete="current-password"
-          class="w-full h-[54px] rounded-2xl bg-[#e6e1f5] px-5 text-[15px] font-medium text-[#1c192b] placeholder-[#8a869e] outline-none shadow-[inset_4px_4px_9px_rgba(163,152,204,0.45),inset_-4px_-4px_9px_rgba(255,255,255,0.9)] focus:ring-2 focus:ring-[#7c3aed]/40 transition"
-        />
-      </div>
+    <div class="w-full max-w-5xl grid md:grid-cols-2 bg-white rounded-[30px] overflow-hidden shadow-xl">
 
-      <label class="inline-flex items-center gap-2.5 px-1 text-xs font-medium text-[#6e6a85] cursor-pointer select-none">
-        <input
-          type="checkbox"
-          name="remember"
-          class="h-4 w-4 rounded accent-[#6728d8] cursor-pointer"
-        />
-        <span>Ingat sesi masuk saya</span>
-      </label>
+        <!-- Bagian Kiri -->
+        <div class="hidden md:flex bg-[#163172] p-12 text-white flex-col justify-between">
 
-      <button
-        type="submit"
-        class="mt-2 w-full h-[54px] rounded-[18px] bg-gradient-to-br from-[#8c46f8] to-[#6728d8] text-base font-semibold text-white shadow-[0_10px_22px_rgba(109,40,217,0.35),inset_0_1px_1px_rgba(255,255,255,0.35)] hover:brightness-105 active:scale-[0.985] transition cursor-pointer"
-      >
-        Login
-      </button>
-    </form>
+            <div>
+                <div class="text-3xl font-extrabold">
+                    SIPERTA<span class="text-[#D6E4F0]">.</span>
+                </div>
 
-  </main>
+                <p class="mt-2 text-blue-200 text-sm">
+                    Sistem Informasi Pengajuan Sertifikat Asisten Praktikum
+                </p>
+            </div>
+
+            <div>
+                <div class="text-4xl font-bold leading-tight">
+                    Satu platform<br>
+                    untuk proses<br>
+                    yang lebih mudah.
+                </div>
+
+                <p class="mt-5 text-blue-200">
+                    Kelola, ajukan, dan pantau sertifikat asisten praktikum dalam satu sistem.
+                </p>
+            </div>
+
+            <div class="text-xs text-blue-200">
+                © {{ date('Y') }} SIPERTA
+            </div>
+
+        </div>
+
+        <!-- Bagian Kanan -->
+        <div class="p-8 sm:p-12">
+
+            <div class="md:hidden text-2xl font-extrabold text-[#163172] mb-8">
+                SIPERTA.
+            </div>
+
+            <p class="text-sm font-bold text-[#1E56A0]">
+                SELAMAT DATANG
+            </p>
+
+            <h1 class="text-3xl font-extrabold text-[#163172] mt-2">
+                Login Akun
+            </h1>
+
+            <p class="text-sm text-slate-500 mt-2">
+                Masuk menggunakan akun yang telah terdaftar.
+            </p>
+
+            @if($errors->any())
+                <div class="mt-5 bg-red-50 text-red-600 rounded-xl p-3 text-sm">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <!-- Form Login -->
+            <form
+                action="{{ route('login.proses') }}"
+                method="POST"
+                class="mt-8 space-y-5"
+            >
+                @csrf
+
+                <label class="block text-sm font-semibold">
+                    Email
+
+                    <input
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        required
+                        placeholder="nama@student.univ.id"
+                        class="mt-2 w-full rounded-xl border border-slate-200 bg-[#F6F6F6] px-4 py-3 outline-none focus:ring-2 focus:ring-[#1E56A0]"
+                    >
+                </label>
+
+                <label class="block text-sm font-semibold">
+                    Password
+
+                    <input
+                        type="password"
+                        name="password"
+                        required
+                        placeholder="Masukkan password"
+                        class="mt-2 w-full rounded-xl border border-slate-200 bg-[#F6F6F6] px-4 py-3 outline-none focus:ring-2 focus:ring-[#1E56A0]"
+                    >
+                </label>
+
+                <label class="flex items-center gap-2 text-sm text-slate-500">
+                    <input
+                        type="checkbox"
+                        name="remember"
+                        class="accent-[#1E56A0]"
+                    >
+                    Ingat saya
+                </label>
+
+                <button class="w-full rounded-xl bg-[#1E56A0] hover:bg-[#163172] text-white font-bold py-3 transition">
+                    Masuk ke SIPERTA
+                </button>
+
+            </form>
+
+            <!-- Dashboard Guest -->
+            <div class="mt-8 border-t pt-6 text-center">
+
+                <p class="text-sm text-slate-500">
+                    Hanya ingin memantau pengajuan?
+                </p>
+
+                <a
+                    href="{{ route('guest.dashboard') }}"
+                    class="inline-block mt-2 text-sm font-bold text-[#1E56A0]"
+                >
+                    Lihat dashboard tamu →
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </body>
 </html>

@@ -1,28 +1,36 @@
 <?php
-
-use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\DosenController;
+use App\Http\Controllers\MahasiswaController;
 
-// Halaman & Proses Login
-Route::get('/login', [UserController::class, 'index'])->name('login');
-Route::post('/login', [UserController::class, 'prosesLogin'])->name('login.proses');
-Route::post('/logout', [UserController::class, 'logout'])->name('logout');
-
-// Contoh Route Dashboard per Role (terproteksi domain email)
-Route::middleware(['auth', 'role.email:mahasiswa'])->group(function () {
-    Route::get('/mahasiswa/dashboard', function () {
-        return 'Dashboard Mahasiswa — Halo, ' . auth()->user()->name;
-    })->name('mahasiswa.dashboard');
+Route::get('/', fn()=>redirect()->route('login'));
+Route::get('/login',[UserController::class,'index'])->name('login');
+Route::post('/login',[UserController::class,'prosesLogin'])->name('login.proses');
+Route::post('/logout',[UserController::class,'logout'])->name('logout')->middleware('auth');
+Route::get('/profil',[UserController::class,'profil'])->name('akun.profil')->middleware('auth');
+Route::get('/guest',[AdminController::class,'guest'])->name('guest.dashboard');
+Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group(function(){
+ Route::get('/dashboard',[AdminController::class,'index'])->name('dashboard');
+ Route::get('/pengajuan',[AdminController::class,'pengajuan'])->name('pengajuan');
+ Route::get('/riwayat',[AdminController::class,'pengajuan'])->name('riwayat');
+ Route::patch('/pengajuan/{id}',[AdminController::class,'updatePengajuan'])->name('pengajuan.update');
+ Route::get('/data/{jenis}',[AdminController::class,'data'])->name('data');
+ Route::post('/data/{jenis}',[AdminController::class,'storeData'])->name('data.store');
+ Route::delete('/data/{jenis}/{id}',[AdminController::class,'deleteData'])->name('data.delete');
 });
 
-Route::middleware(['auth', 'role.email:dosen'])->group(function () {
-    Route::get('/dosen/dashboard', function () {
-        return 'Dashboard Dosen — Halo, ' . auth()->user()->name;
-    })->name('dosen.dashboard');
+Route::middleware(['auth','role:dosen'])->prefix('dosen')->name('dosen.')->group(function(){
+ Route::get('/dashboard',[DosenController::class,'index'])->name('dashboard');
+ Route::get('/pengajuan',[DosenController::class,'pengajuan'])->name('pengajuan');
+ Route::patch('/pengajuan/{id}',[DosenController::class,'verifikasi'])->name('pengajuan.verifikasi');
+ Route::get('/mata-kuliah',[DosenController::class,'mataKuliah'])->name('matakuliah');
 });
 
-Route::middleware(['auth', 'role.email:admin'])->group(function () {
-    Route::get('/admin/dashboard', function () {
-        return 'Dashboard Admin — Halo, ' . auth()->user()->name;
-    })->name('admin.dashboard');
+Route::middleware(['auth','role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function(){
+ Route::get('/dashboard',[MahasiswaController::class,'index'])->name('dashboard');
+ Route::get('/pengajuan',[MahasiswaController::class,'create'])->name('pengajuan');
+ Route::post('/pengajuan',[MahasiswaController::class,'store'])->name('pengajuan.store');
+ Route::get('/profil',[MahasiswaController::class,'profil'])->name('profil');
 });
