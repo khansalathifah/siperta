@@ -1,10 +1,10 @@
 <?php
-
 namespace App\Http\Controllers;
-
-use Illuminate\Http\Request;
-
-class MahasiswaController extends Controller
-{
-    //
+use Illuminate\Http\Request; use Illuminate\Support\Facades\DB;
+class MahasiswaController extends Controller {
+ private function mahasiswaId(){return DB::table('mahasiswa')->where('user_id',auth()->id())->value('id');}
+ public function index(){ $items=DB::table('pengajuan')->join('mata_kuliah','mata_kuliah.id','=','pengajuan.mata_kuliah_id')->leftJoin('dosen','dosen.id','=','mata_kuliah.dosen_id')->where('pengajuan.mahasiswa_id',$this->mahasiswaId())->select('pengajuan.*','mata_kuliah.nama as nama_matkul','dosen.nama as nama_dosen')->latest('pengajuan.created_at')->get();foreach ($items as $item) { $item->berkas = DB::table('berkas_pengajuan')->where('pengajuan_id', $item->id)->get(); } return view('mahasiswa.dashboard',compact('items')); }
+ public function create(){ $matkul=DB::table('mata_kuliah')->get();return view('mahasiswa.pengajuan',compact('matkul')); }
+ public function store(Request $r){$data=$r->validate(['mata_kuliah_id'=>'required|exists:mata_kuliah,id','semester'=>'required|integer|min:1|max:14','tahun_akademik'=>'required|string|max:20','jurnal'=>'required|file|mimes:pdf|max:10240','sk'=>'required|file|mimes:pdf,jpg,jpeg,png|max:10240','foto'=>'required|image|mimes:jpg,jpeg,png|max:5120','catatan'=>'nullable|string|max:2000']);$id=DB::table('pengajuan')->insertGetId(['mahasiswa_id'=>$this->mahasiswaId(),'mata_kuliah_id'=>$data['mata_kuliah_id'],'semester'=>$data['semester'],'tahun_akademik'=>$data['tahun_akademik'],'tanggal_pengajuan'=>now()->toDateString(),'status'=>'Belum diproses','created_at'=>now(),'updated_at'=>now()]);foreach(['jurnal'=>'Jurnal harian','sk'=>'SK','foto'=>'Foto bukti'] as $key=>$label){$path=$r->file($key)->store('pengajuan','public');DB::table('berkas_pengajuan')->insert(['pengajuan_id'=>$id,'jenis'=>$label,'file_path'=>$path,'catatan'=>$key==='foto'?($data['catatan']??null):null,'created_at'=>now(),'updated_at'=>now()]);}return redirect()->route('mahasiswa.dashboard')->with('success','Pengajuan berhasil dikirim.');}
+ public function profil(){ $profile=DB::table('mahasiswa')->where('user_id',auth()->id())->first();return view('mahasiswa.profil',compact('profile')); }
 }
