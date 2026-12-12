@@ -68,7 +68,7 @@
 
                     <div
                         class="h-full bg-[#1E56A0] rounded-full"
-                        style="width: {{ $progress }}%"
+                        style="width: progress"
                     ></div>
 
                 </div>
