@@ -68,18 +68,25 @@ class AdminController extends Controller
         ];
         abort_unless(isset($map[$jenis]), 404);
         $cfg = $map[$jenis];
-        $items = DB::table($cfg['table'])->leftJoin('users', $cfg['table'].'.user_id', '=', 'users.id')
-            ->select($cfg['table'].'.*', 'users.email')->get();
-        $dosen = DB::table('dosen')->orderBy('nama')->get();
+        if ($jenis === 'mahasiswa') {
+            $items = DB::table($cfg['table'])
+                ->leftJoin('users', $cfg['table'].'.user_id', '=', 'users.id')
+                ->select($cfg['table'].'.*', 'users.email')
+                ->get();
+        } else {
+            $items = DB::table($cfg['table'])
+                ->select($cfg['table'].'.*', DB::raw('NULL as email'))
+                ->get();
+}        $dosen = DB::table('dosen')->orderBy('nama')->get();
         return view('admin.data', ['jenis' => $jenis, 'cfg' => $cfg, 'items' => $items, 'dosen' => $dosen]);
     }
 
     public function storeData(Request $request, $jenis)
     {
         $rules = [
-            'mahasiswa' => ['nim'=>'required|string|max:30|unique:mahasiswa,nim', 'nama'=>'required|string|max:255', 'prodi'=>'nullable|string|max:255', 'kelas'=>'nullable|string|max:50', 'angkatan'=>'nullable|string|max:10', 'alamat'=>'nullable|string|max:255', 'email'=>'required|email|unique:users,email', 'password'=>'required|string|min:8'],
-            'dosen' => ['nip'=>'required|string|max:30|unique:dosen,nip', 'nama'=>'required|string|max:255', 'jabatan'=>'nullable|string|max:100', 'riwayat_pendidikan'=>'nullable|string|max:255', 'email'=>'required|email|unique:users,email', 'password'=>'required|string|min:8'],
-            'admin' => ['nip'=>'required|string|max:30|unique:admin,nip', 'nama'=>'required|string|max:255', 'email'=>'required|email|unique:users,email', 'password'=>'required|string|min:8'],
+            'mahasiswa' => ['nim'=>'required|string|max:30|unique:mahasiswa,nim', 'nama'=>'required|string|max:255', 'prodi'=>'nullable|string|max:255', 'kelas'=>'nullable|string|max:50', 'angkatan'=>'nullable|string|max:10', 'alamat'=>'nullable|string|max:255', 'email'=>'required|email|unique:users,email', 'password'=>'required|string|min:4'],
+            'dosen' => ['nip'=>'required|string|max:30|unique:dosen,nip', 'nama'=>'required|string|max:255', 'jabatan'=>'nullable|string|max:100', 'riwayat_pendidikan'=>'nullable|string|max:255', 'email'=>'required|email|unique:users,email', 'password'=>'required|string|min:4'],
+            'admin' => ['nip'=>'required|string|max:30|unique:admin,nip', 'nama'=>'required|string|max:255', 'email'=>'required|email|unique:users,email', 'password'=>'required|string|min:4'],
             'matakuliah' => ['kode'=>'required|string|max:20|unique:mata_kuliah,kode', 'nama'=>'required|string|max:255', 'dosen_id'=>'nullable|exists:dosen,id'],
         ];
         abort_unless(isset($rules[$jenis]), 404);
@@ -102,6 +109,123 @@ class AdminController extends Controller
         });
         return back()->with('success', 'Data dan akun berhasil ditambahkan.');
     }
+
+    public function editData($jenis, $id)
+{
+    $map = [
+        'mahasiswa' => ['table' => 'mahasiswa', 'fields' => ['nim', 'nama', 'prodi', 'kelas', 'angkatan', 'alamat', 'aktif']],
+        'dosen' => ['table' => 'dosen', 'fields' => ['nip', 'nama', 'jabatan', 'riwayat_pendidikan']],
+        'admin' => ['table' => 'admin', 'fields' => ['nip', 'nama']],
+        'matakuliah' => ['table' => 'mata_kuliah', 'fields' => ['kode', 'nama', 'dosen_id']],
+    ];
+
+    abort_unless(isset($map[$jenis]), 404);
+
+    $cfg = $map[$jenis];
+
+    $item = DB::table($cfg['table'])->where('id', $id)->first();
+
+    abort_unless($item, 404);
+
+    $user = null;
+
+    if ($jenis !== 'matakuliah') {
+        $user = DB::table('users')->where('id', $item->user_id)->first();
+    }
+
+    $dosen = DB::table('dosen')->orderBy('nama')->get();
+
+    return view('admin.edit', compact('jenis', 'cfg', 'item', 'user', 'dosen'));
+}
+
+public function updateData(Request $request, $jenis, $id)
+{
+    $map = [
+        'mahasiswa' => ['table' => 'mahasiswa'],
+        'dosen' => ['table' => 'dosen'],
+        'admin' => ['table' => 'admin'],
+        'matakuliah' => ['table' => 'mata_kuliah'],
+    ];
+
+    abort_unless(isset($map[$jenis]), 404);
+
+    $table = $map[$jenis]['table'];
+
+    $item = DB::table($table)->where('id', $id)->first();
+
+    abort_unless($item, 404);
+
+    $rules = [
+        'mahasiswa' => [
+            'nim' => ['required', 'string', 'max:30', Rule::unique('mahasiswa', 'nim')->ignore($id)],
+            'nama' => 'required|string|max:255',
+            'prodi' => 'nullable|string|max:255',
+            'kelas' => 'nullable|string|max:50',
+            'angkatan' => 'nullable|string|max:10',
+            'alamat' => 'nullable|string|max:255',
+            'aktif' => 'required|boolean',
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($item->user_id)],
+            'password' => 'nullable|string|min:4',
+        ],
+        'dosen' => [
+            'nip' => ['required', 'string', 'max:30', Rule::unique('dosen', 'nip')->ignore($id)],
+            'nama' => 'required|string|max:255',
+            'jabatan' => 'nullable|string|max:100',
+            'riwayat_pendidikan' => 'nullable|string|max:255',
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($item->user_id)],
+            'password' => 'nullable|string|min:4',
+        ],
+        'admin' => [
+            'nip' => ['required', 'string', 'max:30', Rule::unique('admin', 'nip')->ignore($id)],
+            'nama' => 'required|string|max:255',
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($item->user_id)],
+            'password' => 'nullable|string|min:4',
+        ],
+        'matakuliah' => [
+            'kode' => ['required', 'string', 'max:20', Rule::unique('mata_kuliah', 'kode')->ignore($id)],
+            'nama' => 'required|string|max:255',
+            'dosen_id' => 'nullable|exists:dosen,id',
+        ],
+    ];
+
+    $data = $request->validate($rules[$jenis]);
+
+    DB::transaction(function () use ($jenis, $table, $id, $item, $data) {
+
+        if ($jenis === 'matakuliah') {
+            DB::table($table)->where('id', $id)->update([
+                'kode' => $data['kode'],
+                'nama' => $data['nama'],
+                'dosen_id' => $data['dosen_id'] ?? null,
+                'updated_at' => now(),
+            ]);
+
+            return;
+        }
+
+        $userData = [
+            'name' => $data['nama'],
+            'email' => strtolower($data['email']),
+            'updated_at' => now(),
+        ];
+
+        if (!empty($data['password'])) {
+            $userData['password'] = Hash::make($data['password']);
+        }
+
+        DB::table('users')->where('id', $item->user_id)->update($userData);
+
+        unset($data['email'], $data['password']);
+
+        DB::table($table)->where('id', $id)->update(
+            $data + ['updated_at' => now()]
+        );
+    });
+
+    return redirect()
+        ->route('admin.data', $jenis)
+        ->with('success', 'Data berhasil diperbarui.');
+}
 
     public function deleteData($jenis, $id)
     {

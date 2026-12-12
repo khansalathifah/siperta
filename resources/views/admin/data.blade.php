@@ -18,7 +18,13 @@
                 </label>
             @else
                 <label class="block text-sm font-semibold mb-4">{{ ucfirst(str_replace('_', ' ', $field)) }}
-                    <input name="{{ $field }}" @if(in_array($field, ['nama','nim','nip','kode'])) required @endif class="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:ring-2 focus:ring-[#D6E4F0]" placeholder="Masukkan {{ str_replace('_', ' ', $field) }}">
+                <input
+                    name="{{ $field }}"
+                    @if(in_array($field, ['nama','nim','nip','kode'])) required @endif
+                    @if($jenis === 'dosen' && in_array($field, ['nama', 'nip'])) minlength="4" @endif
+                    class="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:ring-2 focus:ring-[#D6E4F0]"
+                    placeholder="Masukkan {{ str_replace('_', ' ', $field) }}"
+                >                
                 </label>
             @endif
         @endforeach
@@ -26,17 +32,98 @@
             <div class="border-t border-slate-100 pt-5 mt-2">
                 <h3 class="font-bold text-[#163172] mb-4">Informasi Akun</h3>
                 <label class="block text-sm font-semibold mb-4">Email / Username<input type="email" name="email" required class="mt-2 w-full rounded-xl border border-slate-200 p-3" placeholder="nama@{{ $jenis === 'mahasiswa' ? 'student' : $jenis }}.univ.id"></label>
-                <label class="block text-sm font-semibold mb-4">Password<input type="password" name="password" minlength="8" required class="mt-2 w-full rounded-xl border border-slate-200 p-3" placeholder="Minimal 8 karakter"></label>
+                <label class="block text-sm font-semibold mb-4">
+                    Password
+                    <input
+                        type="password"
+                        name="password"
+                        minlength="4"
+                        required
+                        class="mt-2 w-full rounded-xl border border-slate-200 p-3"
+                        placeholder="Minimal 8 karakter"
+                    >
+                </label>            
             </div>
         @endif
         <button class="w-full rounded-xl bg-[#1E56A0] hover:bg-[#163172] text-white font-bold py-3 transition">Simpan Data</button>
     </form>
 
-    <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm min-w-0">
-        <div class="flex flex-wrap justify-between gap-3 items-center mb-5"><div><h2 class="font-extrabold text-[#163172] text-lg">Daftar {{ $jenis === 'matakuliah' ? 'Mata Kuliah' : ucfirst($jenis) }}</h2><p class="text-xs text-slate-400 mt-1">{{ $items->count() }} data terdaftar</p></div></div>
-        <div class="overflow-x-auto"><table class="w-full text-sm whitespace-nowrap"><thead><tr class="text-left text-slate-400 border-b border-slate-100">@foreach($cfg['fields'] as $field)<th class="py-3 px-3">{{ ucfirst(str_replace('_',' ', $field)) }}</th>@endforeach @if($jenis !== 'matakuliah')<th class="py-3 px-3">Email</th>@endif<th class="py-3 px-3">Aksi</th></tr></thead>
-        <tbody>@forelse($items as $item)<tr class="border-b border-slate-50 hover:bg-slate-50">@foreach($cfg['fields'] as $field)<td class="py-4 px-3">@if($field === 'dosen_id'){{ optional($dosen->firstWhere('id', $item->$field))->nama ?? '-' }}@elseif($field === 'aktif'){{ $item->$field ? 'Aktif' : 'Tidak aktif' }}@else{{ $item->$field ?? '-' }}@endif</td>@endforeach @if($jenis !== 'matakuliah')<td class="py-4 px-3">{{ $item->email ?? '-' }}</td>@endif<td class="py-4 px-3"><form method="POST" action="{{ route('admin.data.delete', [$jenis, $item->id]) }}" onsubmit="return confirm('Yakin ingin menghapus data ini?')">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700 font-bold">Hapus</button></form></td></tr>
-        @empty<tr><td colspan="10" class="py-12 text-center text-slate-400">Belum ada data {{ $jenis }}.</td></tr>@endforelse</tbody></table></div>
+<div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm min-w-0">
+    <div class="flex flex-wrap justify-between gap-3 items-center mb-5">
+        <div>
+            <h2 class="font-extrabold text-[#163172] text-lg">
+                Daftar {{ $jenis === 'matakuliah' ? 'Mata Kuliah' : ucfirst($jenis) }}
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+                {{ $items->count() }} data terdaftar
+            </p>
+        </div>
     </div>
-</div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm whitespace-nowrap">
+            <thead>
+                <tr class="text-left text-slate-400 border-b border-slate-100">
+                    @foreach ($cfg['fields'] as $field)
+                        <th class="py-3 px-3">{{ ucfirst(str_replace('_', ' ', $field)) }}</th>
+                    @endforeach
+
+                    @if ($jenis !== 'matakuliah')
+                        <th class="py-3 px-3">Email</th>
+                    @endif
+
+                    <th class="py-3 px-3">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($items as $item)
+                    <tr class="border-b border-slate-50 hover:bg-slate-50">
+                        @foreach ($cfg['fields'] as $field)
+                            <td class="py-4 px-3">
+                                @if ($field === 'dosen_id')
+                                    {{ optional($dosen->firstWhere('id', $item->$field))->nama ?? '-' }}
+                                @elseif ($field === 'aktif')
+                                    {{ $item->$field ? 'Aktif' : 'Tidak aktif' }}
+                                @else
+                                    {{ $item->$field ?? '-' }}
+                                @endif
+                            </td>
+                        @endforeach
+
+                        @if ($jenis !== 'matakuliah')
+                            <td class="py-4 px-3">{{ $item->email ?? '-' }}</td>
+                        @endif
+
+                <td class="py-4 px-3">
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('admin.data.edit', [$jenis, $item->id]) }}"
+                        class="text-blue-600 hover:text-blue-800 font-bold">
+                            Edit
+                        </a>
+
+                        <form method="POST"
+                            action="{{ route('admin.data.delete', [$jenis, $item->id]) }}"
+                            onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit"
+                                class="text-red-500 hover:text-red-700 font-bold">
+                                Hapus
+                            </button>
+                        </form>
+                    </div>
+                </td>                   
+             </tr>
+                @empty
+                    <tr>
+                        <td colspan="10" class="py-12 text-center text-slate-400">
+                            Belum ada data {{ $jenis }}.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div></div>
 @endsection

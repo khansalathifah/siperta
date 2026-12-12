@@ -11,6 +11,7 @@ Route::post('/login',[UserController::class,'prosesLogin'])->name('login.proses'
 Route::post('/logout',[UserController::class,'logout'])->name('logout')->middleware('auth');
 Route::get('/profil',[UserController::class,'profil'])->name('akun.profil')->middleware('auth');
 Route::get('/guest',[AdminController::class,'guest'])->name('guest.dashboard');
+
 Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group(function(){
  Route::get('/dashboard',[AdminController::class,'index'])->name('dashboard');
  Route::get('/pengajuan',[AdminController::class,'pengajuan'])->name('pengajuan');
@@ -19,8 +20,12 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
  Route::get('/data/{jenis}',[AdminController::class,'data'])->name('data');
  Route::post('/data/{jenis}',[AdminController::class,'storeData'])->name('data.store');
  Route::delete('/data/{jenis}/{id}',[AdminController::class,'deleteData'])->name('data.delete');
-});
-
+ Route::get('/data/{jenis}', [AdminController::class, 'data'])->name('data');
+ Route::post('/data/{jenis}', [AdminController::class, 'storeData'])->name('data.store');
+ Route::get('/data/{jenis}/{id}/edit', [AdminController::class, 'editData'])->name('data.edit');
+ Route::put('/data/{jenis}/{id}', [AdminController::class, 'updateData'])->name('data.update');
+ Route::delete('/data/{jenis}/{id}', [AdminController::class, 'deleteData'])->name('data.delete'); 
+ 
 Route::middleware(['auth','role:dosen'])->prefix('dosen')->name('dosen.')->group(function(){
  Route::get('/dashboard',[DosenController::class,'index'])->name('dashboard');
  Route::get('/pengajuan',[DosenController::class,'pengajuan'])->name('pengajuan');
