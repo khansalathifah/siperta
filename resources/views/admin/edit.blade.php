@@ -1,12 +1,10 @@
-
 @extends('layouts.app')
 
-@section('title', 'Edit Data '.ucfirst($jenis))
-@section('heading', 'Edit Data '.ucfirst($jenis))
+@section('title', 'Edit Data ' . ($jenis === 'matakuliah' ? 'Mata Kuliah' : ucfirst($jenis)))
+@section('heading', 'Edit Data ' . ($jenis === 'matakuliah' ? 'Mata Kuliah' : ucfirst($jenis)))
 
 @section('content')
 <div class="max-w-3xl mx-auto bg-white border border-slate-100 rounded-2xl p-6 md:p-8 shadow-sm">
-
     <div class="mb-6">
         <h2 class="font-extrabold text-[#163172] text-xl">
             Edit {{ $jenis === 'matakuliah' ? 'Mata Kuliah' : ucfirst($jenis) }}
@@ -21,47 +19,40 @@
         @method('PUT')
 
         @foreach($cfg['fields'] as $field)
-
             @if($field === 'dosen_id')
                 <label class="block text-sm font-semibold mb-4">
                     Dosen Pengampu
-                    <select name="dosen_id"
-                        class="mt-2 w-full rounded-xl border border-slate-200 p-3 bg-white">
+                    <select name="dosen_id" class="mt-2 w-full rounded-xl border border-slate-200 p-3 bg-white">
                         <option value="">Pilih dosen</option>
                         @foreach($dosen as $d)
-                            <option value="{{ $d->id }}"
-                                {{ $item->dosen_id == $d->id ? 'selected' : '' }}>
+                            <option value="{{ $d->id }}" {{ old('dosen_id', $item->dosen_id) == $d->id ? 'selected' : '' }}>
                                 {{ $d->nama }}
                             </option>
                         @endforeach
                     </select>
                 </label>
-
             @elseif($field === 'aktif')
                 <label class="block text-sm font-semibold mb-4">
                     Status Mahasiswa
-                    <select name="aktif"
-                        class="mt-2 w-full rounded-xl border border-slate-200 p-3">
-                        <option value="1" {{ $item->aktif ? 'selected' : '' }}>Aktif</option>
-                        <option value="0" {{ !$item->aktif ? 'selected' : '' }}>Tidak Aktif</option>
+                    <select name="aktif" class="mt-2 w-full rounded-xl border border-slate-200 p-3 bg-white">
+                        <option value="1" {{ old('aktif', $item->aktif) ? 'selected' : '' }}>Aktif</option>
+                        <option value="0" {{ !old('aktif', $item->aktif) ? 'selected' : '' }}>Tidak Aktif</option>
                     </select>
                 </label>
-
             @else
                 <label class="block text-sm font-semibold mb-4">
-                    {{ ucfirst(str_replace('_', ' ', $field)) }}
-
+                    {{ in_array($field, ['sks', 'nim', 'nip']) ? strtoupper($field) : ucfirst(str_replace('_', ' ', $field)) }}
                     <input
-                        type="text"
+                        type="{{ in_array($field, ['sks', 'semester']) ? 'number' : 'text' }}"
+                        @if($field === 'sks') min="1" max="8" @elseif($field === 'semester') min="1" max="14" @endif
                         name="{{ $field }}"
                         value="{{ old($field, $item->$field) }}"
                         class="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:ring-2 focus:ring-[#D6E4F0]"
-                        required="{{ in_array($field, ['nama', 'nim', 'nip', 'kode']) ? 'required' : '' }}"
+                        @if(in_array($field, ['nama', 'nim', 'nip', 'kode', 'semester'])) required @endif
                         placeholder="Masukkan {{ str_replace('_', ' ', $field) }}"
                     >
                 </label>
             @endif
-
         @endforeach
 
         @if($jenis !== 'matakuliah')
@@ -107,7 +98,6 @@
                 Batal
             </a>
         </div>
-
     </form>
 </div>
 @endsection

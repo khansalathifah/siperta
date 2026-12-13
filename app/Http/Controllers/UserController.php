@@ -7,10 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
-    // Menampilkan halaman login
     public function index()
     {
         if (Auth::check()) {
@@ -23,22 +23,20 @@ class UserController extends Controller
         return view('auth.login');
     }
 
-    // Validasi domain email & autentikasi akun
     public function prosesLogin(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => ['required', 'email'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ], [
-            'email.required'    => 'Email wajib diisi.',
-            'email.email'       => 'Format email tidak valid.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
         $email = strtolower(trim($credentials['email']));
-        $role  = $this->deteksiRoleDariEmail($email);
+        $role = $this->deteksiRoleDariEmail($email);
 
-        // Tolak jika domain bukan @student, @dosen, atau @admin
         if ($role === null) {
             return back()
                 ->withErrors(['email' => 'Email harus menggunakan domain @student, @dosen, atau @admin.'])
@@ -46,12 +44,10 @@ class UserController extends Controller
         }
 
         $remember = $request->boolean('remember');
-        $user     = User::where('email', $email)->first();
+        $user = User::where('email', $email)->first();
 
-        // Jika user ditemukan, cek apakah password di DB belum di-hash Bcrypt (misal hasil input manual di DB)
         if ($user && !str_starts_with($user->password, '$2y$') && !str_starts_with($user->password, '$2a$')) {
             if ($user->password === $credentials['password']) {
-                // Otomatis ubah ke Bcrypt agar ke depannya aman & sesuai standar Laravel
                 $user->password = Hash::make($credentials['password']);
                 $user->save();
             } else {
@@ -61,7 +57,6 @@ class UserController extends Controller
             }
         }
 
-        // Cocokkan email & password dengan tabel users (mendukung remember_token)
         if (Auth::attempt(['email' => $email, 'password' => $credentials['password']], $remember)) {
             $request->session()->regenerate();
             $request->session()->put('role', $role);
@@ -74,7 +69,6 @@ class UserController extends Controller
             ->onlyInput('email');
     }
 
-    // Ekstrak domain email dan petakan ke role
     public function deteksiRoleDariEmail(string $email): ?string
     {
         $parts = explode('@', strtolower($email));
@@ -82,7 +76,7 @@ class UserController extends Controller
             return null;
         }
 
-        $domain = $parts[1]; // Contoh: student.upi.edu, dosen.ac.id, admin.siperta.id
+        $domain = $parts[1];
 
         if (str_starts_with($domain, 'student')) {
             return 'mahasiswa';
@@ -99,27 +93,95 @@ class UserController extends Controller
         return null;
     }
 
-    // Arahkan sesuai peran
     private function redirectBerdasarkanRole(string $role)
     {
         return match ($role) {
             'mahasiswa' => redirect()->route('mahasiswa.dashboard'),
-            'dosen'     => redirect()->route('dosen.dashboard'),
-            'admin'     => redirect()->route('admin.dashboard'),
-            default     => redirect()->route('login'),
+            'dosen' => redirect()->route('dosen.dashboard'),
+            'admin' => redirect()->route('admin.dashboard'),
+            default => redirect()->route('login'),
         };
     }
 
     public function profil()
     {
-        $role    = session('role');
-        $table   = ['admin' => 'admin', 'dosen' => 'dosen', 'mahasiswa' => 'mahasiswa'][$role] ?? null;
+        $role = session('role') ?? $this->deteksiRoleDariEmail(Auth::user()->email);
+        $table = ['admin' => 'admin', 'dosen' => 'dosen', 'mahasiswa' => 'mahasiswa'][$role] ?? null;
         $profile = $table ? DB::table($table)->where('user_id', Auth::id())->first() : null;
 
         return view('shared.profil', compact('profile', 'role'));
     }
 
-    // Logout & hapus sesi
+    public function updateProfil(Request $request)
+    {
+        $role = session('role') ?? $this->deteksiRoleDariEmail(Auth::user()->email);
+        $rules = [
+            'nama' => ['required', 'string', 'max:255'],
+            'password' => ['nullable', 'string', 'min:4'],
+        ];
+
+        if ($role === 'dosen') {
+            $rules['jabatan'] = ['nullable', 'string', 'max:100'];
+            $rules['riwayat_pendidikan'] = ['nullable', 'string', 'max:255'];
+        } elseif ($role === 'mahasiswa') {
+            $rules['kelas'] = ['nullable', 'string', 'max:50'];
+            $rules['alamat'] = ['nullable', 'string', 'max:255'];
+        }
+
+        $data = $request->validate($rules);
+
+        DB::transaction(function () use ($role, $data) {
+            $userUpdate = [
+                'name' => $data['nama'],
+                'updated_at' => now(),
+            ];
+            if (!empty($data['password'])) {
+                $userUpdate['password'] = Hash::make($data['password']);
+            }
+            DB::table('users')->where('id', Auth::id())->update($userUpdate);
+
+            $table = ['admin' => 'admin', 'dosen' => 'dosen', 'mahasiswa' => 'mahasiswa'][$role] ?? null;
+            if ($table) {
+                $profileUpdate = ['nama' => $data['nama'], 'updated_at' => now()];
+                if ($role === 'dosen') {
+                    $profileUpdate['jabatan'] = $data['jabatan'] ?? null;
+                    $profileUpdate['riwayat_pendidikan'] = $data['riwayat_pendidikan'] ?? null;
+                } elseif ($role === 'mahasiswa') {
+                    $profileUpdate['kelas'] = $data['kelas'] ?? null;
+                    $profileUpdate['alamat'] = $data['alamat'] ?? null;
+                }
+                DB::table($table)->where('user_id', Auth::id())->update($profileUpdate);
+            }
+        });
+
+        return back()->with('success', 'Profil akun berhasil diperbarui.');
+    }
+
+    public function lihatBerkas($id)
+    {
+        $berkas = DB::table('berkas_pengajuan')->where('id', $id)->first();
+        abort_unless($berkas, 404);
+
+        $role = session('role') ?? $this->deteksiRoleDariEmail(Auth::user()->email);
+        $pengajuan = DB::table('pengajuan')->where('id', $berkas->pengajuan_id)->first();
+        abort_unless($pengajuan, 404);
+
+        if ($role === 'mahasiswa') {
+            $mhsId = DB::table('mahasiswa')->where('user_id', Auth::id())->value('id');
+            abort_unless((int) $pengajuan->mahasiswa_id === (int) $mhsId, 403);
+        } elseif ($role === 'dosen') {
+            $dosenId = DB::table('dosen')->where('user_id', Auth::id())->value('id');
+            $matkulDosenId = DB::table('mata_kuliah')->where('id', $pengajuan->mata_kuliah_id)->value('dosen_id');
+            abort_unless((int) $matkulDosenId === (int) $dosenId, 403);
+        } elseif ($role !== 'admin') {
+            abort(403);
+        }
+
+        abort_unless(Storage::disk('public')->exists($berkas->file_path), 404, 'File berkas tidak ditemukan.');
+
+        return Storage::disk('public')->response($berkas->file_path);
+    }
+
     public function logout(Request $request)
     {
         Auth::logout();

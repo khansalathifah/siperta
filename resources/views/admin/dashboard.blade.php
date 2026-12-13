@@ -27,6 +27,23 @@
         @endforeach
     </div>
 
+    <div class="mt-6 grid sm:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 flex items-center justify-between">
+            <div>
+                <p class="text-xs text-slate-400 uppercase font-bold">Total Dosen</p>
+                <p class="text-2xl font-extrabold text-[#163172] mt-1">{{ $dosen }}</p>
+            </div>
+            <a href="{{ route('admin.data', 'dosen') }}" class="text-sm font-semibold text-[#1E56A0]">Kelola dosen →</a>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 flex items-center justify-between">
+            <div>
+                <p class="text-xs text-slate-400 uppercase font-bold">Total Mata Kuliah</p>
+                <p class="text-2xl font-extrabold text-[#163172] mt-1">{{ $matkul }}</p>
+            </div>
+            <a href="{{ route('admin.data', 'matakuliah') }}" class="text-sm font-semibold text-[#1E56A0]">Kelola mata kuliah →</a>
+        </div>
+    </div>
+
     <div class="mt-8 bg-white rounded-2xl p-6 border border-slate-100">
         <div class="flex justify-between items-center mb-5">
             <h2 class="font-bold text-[#163172]">Pengajuan Terbaru</h2>
@@ -39,7 +56,8 @@
             <table class="w-full text-sm">
                 <thead class="text-slate-400 border-b">
                     <tr>
-                        <th class="py-3 text-left">Mahasiswa</th>
+                        <th class="py-3 text-left">Kode</th>
+                        <th class="text-left">Mahasiswa</th>
                         <th class="text-left">Mata Kuliah</th>
                         <th class="text-left">Tanggal</th>
                         <th class="text-left">Status</th>
@@ -48,6 +66,7 @@
                 <tbody>
                     @forelse ($latest as $x)
                         <tr class="border-b last:border-0">
+                            <td class="py-4 font-mono text-xs text-[#1E56A0] font-bold">{{ $x->kode_pengajuan ?? '-' }}</td>
                             <td class="py-4 font-semibold">{{ $x->nama_mahasiswa }}</td>
                             <td>{{ $x->nama_matkul }}</td>
                             <td>{{ $x->tanggal_pengajuan }}</td>
@@ -55,7 +74,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-8 text-center text-slate-400">
+                            <td colspan="5" class="py-8 text-center text-slate-400">
                                 Belum ada pengajuan.
                             </td>
                         </tr>
