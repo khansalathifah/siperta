@@ -25,7 +25,8 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
  Route::get('/data/{jenis}/{id}/edit', [AdminController::class, 'editData'])->name('data.edit');
  Route::put('/data/{jenis}/{id}', [AdminController::class, 'updateData'])->name('data.update');
  Route::delete('/data/{jenis}/{id}', [AdminController::class, 'deleteData'])->name('data.delete'); 
- 
+}); 
+
 Route::middleware(['auth','role:dosen'])->prefix('dosen')->name('dosen.')->group(function(){
  Route::get('/dashboard',[DosenController::class,'index'])->name('dashboard');
  Route::get('/pengajuan',[DosenController::class,'pengajuan'])->name('pengajuan');
