@@ -113,7 +113,7 @@
             </div>
         @empty
             <div class="bg-white rounded-2xl border p-12 text-center text-slate-400">
-                Belum ada mata kuliah yang ditautkan ke akun dosen ini.
+                Belum ada mata kuliah yang ditautkan ke akun dosen ini. Silakan minta Admin menautkan dosen pengampu pada menu Data Mata Kuliah.
             </div>
         @endforelse
     </div>

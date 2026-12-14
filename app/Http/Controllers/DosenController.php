@@ -11,32 +11,50 @@ class DosenController extends Controller
 {
     use ManagesVerifikasi;
 
-    private function dosenId()
+    private function dosenId(): ?int
     {
-        return DB::table('dosen')->where('user_id', auth()->id())->value('id');
+        $user = auth()->user();
+        if (!$user) {
+            return null;
+        }
+
+        $id = DB::table('dosen')->where('user_id', $user->id)->value('id');
+        if ($id) {
+            return (int) $id;
+        }
+
+        return (int) DB::table('dosen')->insertGetId([
+            'user_id' => $user->id,
+            'nip' => 'DSN-' . $user->id,
+            'nama' => $user->name,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     public function index()
     {
         $id = $this->dosenId();
-        $matkul = DB::table('mata_kuliah')->where('dosen_id', $id)->count();
-        $pending = DB::table('pengajuan')
+        $matkul = $id ? DB::table('mata_kuliah')->whereNotNull('dosen_id')->where('dosen_id', $id)->count() : 0;
+        $pending = $id ? DB::table('pengajuan')
             ->join('mata_kuliah', 'mata_kuliah.id', '=', 'pengajuan.mata_kuliah_id')
+            ->whereNotNull('mata_kuliah.dosen_id')
             ->where('mata_kuliah.dosen_id', $id)
             ->whereIn('pengajuan.status', ['Belum diproses', 'Proses'])
-            ->count();
-        $asistenCount = DB::table('konfirmasi_asisten')
+            ->count() : 0;
+        $asistenCount = $id ? DB::table('konfirmasi_asisten')
             ->where('dosen_id', $id)
             ->where('status_konfirmasi', 'Terkonfirmasi')
-            ->count();
-        $latest = DB::table('pengajuan')
+            ->count() : 0;
+        $latest = $id ? DB::table('pengajuan')
             ->join('mata_kuliah', 'mata_kuliah.id', '=', 'pengajuan.mata_kuliah_id')
             ->join('mahasiswa', 'mahasiswa.id', '=', 'pengajuan.mahasiswa_id')
+            ->whereNotNull('mata_kuliah.dosen_id')
             ->where('mata_kuliah.dosen_id', $id)
             ->select('pengajuan.*', 'mahasiswa.nama as nama_mahasiswa', 'mata_kuliah.nama as nama_matkul')
             ->latest('pengajuan.created_at')
             ->limit(5)
-            ->get();
+            ->get() : collect();
 
         return view('dosen.dashboard', compact('matkul', 'pending', 'asistenCount', 'latest'));
     }
@@ -44,7 +62,9 @@ class DosenController extends Controller
     public function mataKuliah()
     {
         $dosenId = $this->dosenId();
-        $items = DB::table('mata_kuliah')->where('dosen_id', $dosenId)->orderBy('nama')->get();
+        $items = $dosenId
+            ? DB::table('mata_kuliah')->whereNotNull('dosen_id')->where('dosen_id', $dosenId)->orderBy('nama')->get()
+            : collect();
         foreach ($items as $item) {
             $item->asisten = DB::table('pengajuan')
                 ->join('mahasiswa', 'mahasiswa.id', '=', 'pengajuan.mahasiswa_id')
@@ -131,13 +151,15 @@ class DosenController extends Controller
 
     public function pengajuan()
     {
-        $items = DB::table('pengajuan')
+        $dosenId = $this->dosenId();
+        $items = $dosenId ? DB::table('pengajuan')
             ->join('mata_kuliah', 'mata_kuliah.id', '=', 'pengajuan.mata_kuliah_id')
             ->join('mahasiswa', 'mahasiswa.id', '=', 'pengajuan.mahasiswa_id')
-            ->where('mata_kuliah.dosen_id', $this->dosenId())
+            ->whereNotNull('mata_kuliah.dosen_id')
+            ->where('mata_kuliah.dosen_id', $dosenId)
             ->select('pengajuan.*', 'mahasiswa.nama as nama_mahasiswa', 'mahasiswa.nim', 'mata_kuliah.nama as nama_matkul')
             ->latest('pengajuan.created_at')
-            ->get();
+            ->get() : collect();
 
         $this->attachPengajuanRelations($items);
 

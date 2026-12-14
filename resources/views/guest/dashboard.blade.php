@@ -5,7 +5,7 @@
 
 @section('content')
     <p class="text-slate-500 mb-6">
-        Halaman publik untuk melihat informasi umum dan memantau status pengajuan sertifikat asisten praktikum melalui kode atau nama pengaju tanpa mengubah data.
+        Informasi pengajuan yang sedang berlangsung.
     </p>
 
     <div class="grid sm:grid-cols-3 gap-4 mb-6">
@@ -58,13 +58,6 @@
             </thead>
             <tbody>
                 @forelse ($items as $x)
-                    @php
-                        $p = $x->status === 'Selesai'
-                            ? 100
-                            : ($x->status === 'Proses'
-                                ? 55
-                                : ($x->status === 'Dibatalkan' ? 0 : 15));
-                    @endphp
                     <tr class="border-b last:border-0">
                         <td class="py-4 font-mono text-xs font-bold text-[#1E56A0]">
                             <a href="{{ route('guest.dashboard', ['kode' => $x->kode_pengajuan]) }}" class="hover:underline">
@@ -77,10 +70,7 @@
                         <td>{{ $x->tanggal_pengajuan }}</td>
                         <td>{{ $x->status }}</td>
                         <td>
-                            <div class="w-24 bg-slate-100 rounded-full h-2">
-                                <div class="bg-[#1E56A0] h-2 rounded-full" style="width: {{ $p }}%"></div>
-                            </div>
-                            <span class="text-xs text-slate-400">{{ $p }}%</span>
+                            @include('shared.progress-bar', ['status' => $x->status, 'compact' => true])
                         </td>
                     </tr>
                 @empty

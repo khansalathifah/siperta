@@ -19,14 +19,6 @@
 
     <div class="space-y-5">
         @forelse($items as $x)
-            @php
-                $progress = $x->status === 'Selesai'
-                    ? 100
-                    : ($x->status === 'Proses'
-                        ? 55
-                        : ($x->status === 'Dibatalkan' ? 0 : 15));
-            @endphp
-
             <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
                 <div class="flex flex-wrap justify-between gap-3">
                     <div>
@@ -68,16 +60,8 @@
                     </div>
                 @endif
 
-                <div class="mt-6 flex justify-between text-xs text-slate-500 mb-2">
-                    <span>Progress pengajuan</span>
-                    <b>{{ $progress }}%</b>
-                </div>
-
-                <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                        class="h-full bg-[#1E56A0] rounded-full transition-all"
-                        style="width: {{ $progress }}%"
-                    ></div>
+                <div class="mt-6">
+                    @include('shared.progress-bar', ['status' => $x->status])
                 </div>
 
                 <div class="mt-5 border-t pt-4">

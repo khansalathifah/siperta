@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 
@@ -39,24 +38,29 @@
 
                 <!-- Logo dan Deskripsi -->
                 <div>
-                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                        SIPERTA<span class="text-[#8DC8FF]">.</span>
-                    </h1>
+                    <div class="flex items-center gap-3.5">
+                        <img
+                            src="{{ asset('images/logo-siperta.png') }}"
+                            alt="Logo SIPERTA"
+                            class="h-11 sm:h-12 w-auto object-contain"
+                        >
+                        <h1 class="text-3xl sm:text-6xl font-extrabold tracking-tight">
+                            SIPERTA
+                        </h1>
+                    </div>
 
-                    <p class="mt-3 text-sm sm:text-base text-blue-100 max-w-md leading-relaxed">
-                        Sistem Informasi Pengajuan Sertifikat Asisten Praktikum
+                    <p class="mt-3 text-l sm:text-base text-blue-100 max-w-md leading-relaxed">
+                        <span class="text-[#8DC8FF]">Sistem Informasi Pengajuan Sertifikat Asisten Praktikum</span>
                     </p>
                 </div>
 
                 <!-- Slogan -->
                 <div class="my-12">
-                    <h2 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.2] tracking-tight">
-                        Satu platform<br>
-                        untuk proses<br>
-                        yang lebih mudah.
+                    <h2 class="text-3xl sm:text-4xl lg:text-[54px] font-extrabold leading-[1.5] tracking-tight">
+                        Pengajuan Sertifikat Sulit?<br>
+                        Lewat website <span class="text-[#8DC8FF]">SIPERTA</span> semua pengajuannya mudah
                     </h2>
                 </div>
-
             </section>
 
             <!-- Bagian Kanan: Login -->

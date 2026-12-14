@@ -14,9 +14,26 @@ class MahasiswaController extends Controller
 {
     use ManagesVerifikasi;
 
-    private function mahasiswaId()
+    private function mahasiswaId(): ?int
     {
-        return DB::table('mahasiswa')->where('user_id', auth()->id())->value('id');
+        $user = auth()->user();
+        if (!$user) {
+            return null;
+        }
+
+        $id = DB::table('mahasiswa')->where('user_id', $user->id)->value('id');
+        if ($id) {
+            return (int) $id;
+        }
+
+        return (int) DB::table('mahasiswa')->insertGetId([
+            'user_id' => $user->id,
+            'nim' => 'MHS-' . $user->id,
+            'nama' => $user->name,
+            'aktif' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     private function ownedPengajuan($id)

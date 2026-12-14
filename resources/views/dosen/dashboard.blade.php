@@ -46,6 +46,7 @@
                         <th>Mata Kuliah</th>
                         <th>Tanggal</th>
                         <th>Status</th>
+                        <th>Progress</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -56,10 +57,11 @@
                             <td>{{ $x->nama_matkul }}</td>
                             <td>{{ $x->tanggal_pengajuan }}</td>
                             <td>{{ $x->status }}</td>
+                            <td>@include('shared.progress-bar', ['status' => $x->status, 'compact' => true])</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-8 text-center text-slate-400">
+                            <td colspan="6" class="py-8 text-center text-slate-400">
                                 Belum ada pengajuan.
                             </td>
                         </tr>

@@ -203,7 +203,11 @@ class SipertaCrudTest extends TestCase
         $this->assertDatabaseHas('anggota_pengajuan', ['pengajuan_id' => $pengajuan->id, 'nim' => '2501111']);
 
         // Mahasiswa: Read dashboard, Edit & Update Pengajuan, Anggota CRUD, Berkas CRUD
-        $this->get(route('mahasiswa.dashboard'))->assertOk()->assertSee($pengajuan->kode_pengajuan);
+        $this->get(route('mahasiswa.dashboard'))
+            ->assertOk()
+            ->assertSee($pengajuan->kode_pengajuan)
+            ->assertSee('width: 15%', false)
+            ->assertSee('bg-amber-500', false);
         $this->get(route('mahasiswa.pengajuan.edit', $pengajuan->id))->assertOk();
         $this->put(route('mahasiswa.pengajuan.update', $pengajuan->id), [
             'mata_kuliah_id' => $matkulId,
@@ -279,14 +283,20 @@ class SipertaCrudTest extends TestCase
         $this->actingAs($admin['user'])->withSession(['role' => 'admin']);
         $this->get(route('admin.dashboard'))->assertOk();
         $this->get(route('admin.pengajuan'))->assertOk();
-        $this->get(route('admin.riwayat'))->assertOk()->assertSee($pengajuan->kode_pengajuan);
+        $this->get(route('admin.riwayat'))
+            ->assertOk()
+            ->assertSee($pengajuan->kode_pengajuan)
+            ->assertSee('width: 100%', false)
+            ->assertSee('bg-emerald-600', false);
         $this->delete(route('admin.verifikasi.delete', $verif->id))->assertRedirect();
 
         // Guest: Read-only monitoring by kode
         $this->post(route('logout'))->assertRedirect(route('login'));
         $this->get(route('guest.dashboard', ['kode' => $pengajuan->kode_pengajuan]))
             ->assertOk()
-            ->assertSee($pengajuan->kode_pengajuan);
+            ->assertSee($pengajuan->kode_pengajuan)
+            ->assertSee('width: 15%', false)
+            ->assertSee('bg-amber-500', false);
 
         // Cleanup via Admin deletePengajuan
         $this->actingAs($admin['user'])->withSession(['role' => 'admin']);
@@ -369,5 +379,52 @@ class SipertaCrudTest extends TestCase
 
         $this->delete(route('mahasiswa.pengajuan.delete', $p->id))->assertRedirect(route('mahasiswa.dashboard'));
         $this->assertDatabaseMissing('pengajuan', ['id' => $p->id]);
+    }
+
+    public function test_dosen_without_initial_profile_can_confirm_asisten_without_403(): void
+    {
+        $suffix = uniqid();
+        $dosenUser = User::create([
+            'name' => 'Dosen Tanpa Profil ' . $suffix,
+            'email' => "dosen_noprof_{$suffix}@dosen.siperta.id",
+            'password' => Hash::make('secret123'),
+        ]);
+        $mhs = $this->createRoleUser('mahasiswa');
+
+        // Unassigned course must not show up or cause null-match
+        $unassignedId = DB::table('mata_kuliah')->insertGetId([
+            'kode' => 'MKU-' . substr($suffix, -6),
+            'nama' => 'Matkul Belum Ditautkan',
+            'sks' => 2,
+            'semester' => 1,
+            'dosen_id' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->actingAs($dosenUser)->withSession(['role' => 'dosen']);
+        $this->get(route('dosen.matakuliah'))
+            ->assertOk()
+            ->assertDontSee('Matkul Belum Ditautkan');
+
+        $dosenId = DB::table('dosen')->where('user_id', $dosenUser->id)->value('id');
+        $this->assertNotNull($dosenId);
+
+        DB::table('mata_kuliah')->where('id', $unassignedId)->update(['dosen_id' => $dosenId]);
+
+        $this->post(route('dosen.asisten.store'), [
+            'mata_kuliah_id' => $unassignedId,
+            'mahasiswa_id' => $mhs['id'],
+            'semester' => 3,
+            'tahun_akademik' => '2026/2027',
+            'status_konfirmasi' => 'Terkonfirmasi',
+            'catatan' => 'Terverifikasi',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('konfirmasi_asisten', [
+            'mata_kuliah_id' => $unassignedId,
+            'mahasiswa_id' => $mhs['id'],
+            'dosen_id' => $dosenId,
+        ]);
     }
 }

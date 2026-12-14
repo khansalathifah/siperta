@@ -35,6 +35,10 @@
                     </div>
                 @endif
 
+                <div class="mt-4">
+                    @include('shared.progress-bar', ['status' => $x->status])
+                </div>
+
                 <div class="mt-4 flex flex-wrap gap-3 text-sm">
                     @forelse ($x->berkas as $b)
                         <a class="text-[#1E56A0] underline font-semibold" target="_blank" href="{{ route('berkas.lihat', $b->id) }}">

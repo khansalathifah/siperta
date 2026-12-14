@@ -62,17 +62,35 @@
         <div class="space-y-4">
             <label class="block text-sm font-semibold">
                 Catatan / Jurnal Harian (PDF, maks. 10 MB)
-                <input type="file" name="jurnal" required accept=".pdf" class="mt-2 block w-full text-sm">
+                <input
+                    type="file"
+                    name="jurnal"
+                    required
+                    accept=".pdf"
+                    class="mt-2 block w-full text-sm text-slate-600 border rounded-xl p-2 bg-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#1E56A0]/10 file:text-[#1E56A0] hover:file:bg-[#1E56A0]/20 cursor-pointer"
+                >
             </label>
 
             <label class="block text-sm font-semibold">
                 SK Asisten Praktikum (PDF/JPG/PNG, maks. 10 MB)
-                <input type="file" name="sk" required accept=".pdf,.jpg,.jpeg,.png" class="mt-2 block w-full text-sm">
+                <input
+                    type="file"
+                    name="sk"
+                    required
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    class="mt-2 block w-full text-sm text-slate-600 border rounded-xl p-2 bg-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#1E56A0]/10 file:text-[#1E56A0] hover:file:bg-[#1E56A0]/20 cursor-pointer"
+                >
             </label>
 
             <label class="block text-sm font-semibold">
                 Sertifikat Fakultas / Foto Bukti (PDF/JPG/PNG, maks. 5 MB)
-                <input type="file" name="foto" required accept=".pdf,image/*" class="mt-2 block w-full text-sm">
+                <input
+                    type="file"
+                    name="foto"
+                    required
+                    accept=".pdf,image/*"
+                    class="mt-2 block w-full text-sm text-slate-600 border rounded-xl p-2 bg-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#1E56A0]/10 file:text-[#1E56A0] hover:file:bg-[#1E56A0]/20 cursor-pointer"
+                >
             </label>
 
             <label class="block text-sm font-semibold">
