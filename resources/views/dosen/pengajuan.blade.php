@@ -23,9 +23,17 @@
                             @endif
                         </p>
                     </div>
-                    <span class="bg-[#D6E4F0] text-[#163172] rounded-full px-3 py-1 h-fit text-xs font-bold">
-                        {{ $x->status }}
-                    </span>
+                    <div class="flex items-start gap-2">
+                        <span class="bg-[#D6E4F0] text-[#163172] rounded-full px-3 py-1 h-fit text-xs font-bold">
+                            {{ $x->status }}
+                        </span>
+                        @if($x->status === 'Selesai')
+                            <a href="{{ route('sertifikat.show', $x->id) }}"
+                               class="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 text-xs font-bold">
+                                Lihat Sertifikat
+                            </a>
+                        @endif
+                    </div>
                 </div>
 
                 @if($x->anggota->isNotEmpty())

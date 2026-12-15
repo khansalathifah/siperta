@@ -14,9 +14,9 @@
     };
     $trackColor = match ($statusVal) {
         'Selesai' => 'bg-emerald-100',
-        'Proses' => 'bg-blue-100',
+        'Proses' => 'bg-slate-200',
         'Dibatalkan' => 'bg-red-100',
-        default => 'bg-amber-100',
+        default => 'bg-slate-200',
     };
     $textColor = match ($statusVal) {
         'Selesai' => 'text-emerald-700',
@@ -30,7 +30,7 @@
 @if($compact)
     <div class="flex items-center gap-2">
         <div class="w-24 {{ $trackColor }} rounded-full h-2 overflow-hidden">
-            <div class="{{ $barColor }} h-2 rounded-full transition-all" @style="width: {{ $percent }}%"></div>
+            <div class="{{ $barColor }} h-2 rounded-full transition-all" @style(["width: {$percent}%"])></div>
         </div>
         <span class="text-xs font-semibold {{ $textColor }}">{{ $percent }}%</span>
     </div>
@@ -41,7 +41,7 @@
             <b class="{{ $textColor }}">{{ $percent }}%</b>
         </div>
         <div class="h-2.5 rounded-full {{ $trackColor }} overflow-hidden">
-            <div class="h-full {{ $barColor }} rounded-full transition-all" @style="width: {{ $percent }}%"></div>
+            <div class="h-full {{ $barColor }} rounded-full transition-all" @style(["width: {$percent}%"])></div>
         </div>
     </div>
 @endif

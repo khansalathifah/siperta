@@ -13,6 +13,7 @@ Route::post('/logout', [UserController::class, 'logout'])->name('logout')->middl
 Route::get('/profil', [UserController::class, 'profil'])->name('akun.profil')->middleware('auth');
 Route::put('/profil', [UserController::class, 'updateProfil'])->name('akun.profil.update')->middleware('auth');
 Route::get('/berkas/{id}', [UserController::class, 'lihatBerkas'])->name('berkas.lihat')->middleware('auth');
+Route::get('/pengajuan/{id}/sertifikat', [UserController::class, 'lihatSertifikat'])->name('sertifikat.show')->middleware('auth');
 Route::get('/guest', [AdminController::class, 'guest'])->name('guest.dashboard');
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {

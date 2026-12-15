@@ -206,7 +206,7 @@ class SipertaCrudTest extends TestCase
         $this->get(route('mahasiswa.dashboard'))
             ->assertOk()
             ->assertSee($pengajuan->kode_pengajuan)
-            ->assertSee('width: 15%', false)
+            ->assertSee('style="width: 15%;"', false)
             ->assertSee('bg-amber-500', false);
         $this->get(route('mahasiswa.pengajuan.edit', $pengajuan->id))->assertOk();
         $this->put(route('mahasiswa.pengajuan.update', $pengajuan->id), [
@@ -270,6 +270,12 @@ class SipertaCrudTest extends TestCase
         ])->assertRedirect();
         $verif = DB::table('verifikasi_pengajuan')->where('pengajuan_id', $pengajuan->id)->first();
         $this->assertNotNull($verif);
+        // Before status is Selesai, sertifikat page redirects with error
+        $this->actingAs($mhs['user'])->withSession(['role' => 'mahasiswa']);
+        $this->get(route('sertifikat.show', $pengajuan->id))->assertRedirect()->assertSessionHasErrors('sertifikat');
+
+        // Dosen approves to Selesai
+        $this->actingAs($dosen['user'])->withSession(['role' => 'dosen']);
         $this->put(route('dosen.verifikasi.update', $verif->id), [
             'status' => 'Selesai',
             'cek_jurnal' => 1,
@@ -279,15 +285,31 @@ class SipertaCrudTest extends TestCase
         ])->assertRedirect();
         $this->assertDatabaseHas('pengajuan', ['id' => $pengajuan->id, 'status' => 'Selesai']);
 
-        // Admin: Pengajuan, Riwayat, Verifikasi update/delete
+        // Sertifikat page accessible when Selesai by Mahasiswa owner, Dosen, and Admin
+        $this->actingAs($mhs['user'])->withSession(['role' => 'mahasiswa']);
+        $this->get(route('mahasiswa.dashboard'))->assertOk()->assertSee('Lihat Sertifikat');
+        $this->get(route('sertifikat.show', $pengajuan->id))
+            ->assertOk()
+            ->assertSee('ASISTEN PRAKTIKUM')
+            ->assertSee($pengajuan->kode_pengajuan)
+            ->assertSee($mhs['user']->name);
+
+        // Unauthorized mahasiswa cannot view someone else's certificate
+        $otherMhs = $this->createRoleUser('mahasiswa');
+        $this->actingAs($otherMhs['user'])->withSession(['role' => 'mahasiswa']);
+        $this->get(route('sertifikat.show', $pengajuan->id))->assertForbidden();
+
+        // Admin: Pengajuan, Riwayat, Sertifikat, Verifikasi update/delete
         $this->actingAs($admin['user'])->withSession(['role' => 'admin']);
         $this->get(route('admin.dashboard'))->assertOk();
         $this->get(route('admin.pengajuan'))->assertOk();
         $this->get(route('admin.riwayat'))
             ->assertOk()
             ->assertSee($pengajuan->kode_pengajuan)
-            ->assertSee('width: 100%', false)
+            ->assertSee('Lihat Sertifikat')
+            ->assertSee('style="width: 100%;"', false)
             ->assertSee('bg-emerald-600', false);
+        $this->get(route('sertifikat.show', $pengajuan->id))->assertOk()->assertSee('ASISTEN PRAKTIKUM');
         $this->delete(route('admin.verifikasi.delete', $verif->id))->assertRedirect();
 
         // Guest: Read-only monitoring by kode
@@ -295,7 +317,7 @@ class SipertaCrudTest extends TestCase
         $this->get(route('guest.dashboard', ['kode' => $pengajuan->kode_pengajuan]))
             ->assertOk()
             ->assertSee($pengajuan->kode_pengajuan)
-            ->assertSee('width: 15%', false)
+            ->assertSee('style="width: 15%;"', false)
             ->assertSee('bg-amber-500', false);
 
         // Cleanup via Admin deletePengajuan

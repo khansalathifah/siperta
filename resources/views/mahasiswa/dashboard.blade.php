@@ -99,6 +99,13 @@
                 @endif
 
                 <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-3">
+                    @if($x->status === 'Selesai')
+                        <a href="{{ route('sertifikat.show', $x->id) }}"
+                           class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-bold text-white">
+                            🎓 Lihat Sertifikat
+                        </a>
+                    @endif
+
                     <a href="{{ route('mahasiswa.berkas', $x->id) }}"
                        class="rounded-xl border border-slate-200 hover:bg-slate-50 px-4 py-2 text-xs font-bold text-[#163172]">
                         Kelola Berkas

@@ -88,6 +88,12 @@
                         </div>
                         <div class="flex items-start gap-2">
                             <span class="rounded-full bg-[#D6E4F0] px-3 py-1 text-xs font-bold text-[#163172]">{{ $x->status }}</span>
+                            @if($x->status === 'Selesai')
+                                <a href="{{ route('sertifikat.show', $x->id) }}"
+                                   class="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 text-xs font-bold">
+                                    Lihat Sertifikat
+                                </a>
+                            @endif
                             <form method="POST" action="{{ route('admin.pengajuan.delete', $x->id) }}" onsubmit="return confirm('Yakin ingin menghapus pengajuan ini beserta seluruh berkasnya?')">
                                 @csrf
                                 @method('DELETE')

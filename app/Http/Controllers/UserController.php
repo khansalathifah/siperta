@@ -157,14 +157,9 @@ class UserController extends Controller
         return back()->with('success', 'Profil akun berhasil diperbarui.');
     }
 
-    public function lihatBerkas($id)
+    private function authorizePengajuanAccess(object $pengajuan): void
     {
-        $berkas = DB::table('berkas_pengajuan')->where('id', $id)->first();
-        abort_unless($berkas, 404);
-
         $role = session('role') ?? $this->deteksiRoleDariEmail(Auth::user()->email);
-        $pengajuan = DB::table('pengajuan')->where('id', $berkas->pengajuan_id)->first();
-        abort_unless($pengajuan, 404);
 
         if ($role === 'mahasiswa') {
             $mhsId = DB::table('mahasiswa')->where('user_id', Auth::id())->value('id');
@@ -176,10 +171,58 @@ class UserController extends Controller
         } elseif ($role !== 'admin') {
             abort(403);
         }
+    }
+
+    public function lihatBerkas($id)
+    {
+        $berkas = DB::table('berkas_pengajuan')->where('id', $id)->first();
+        abort_unless($berkas, 404);
+
+        $pengajuan = DB::table('pengajuan')->where('id', $berkas->pengajuan_id)->first();
+        abort_unless($pengajuan, 404);
+
+        $this->authorizePengajuanAccess($pengajuan);
 
         abort_unless(Storage::disk('public')->exists($berkas->file_path), 404, 'File berkas tidak ditemukan.');
 
         return Storage::disk('public')->response($berkas->file_path);
+    }
+
+    public function lihatSertifikat($id)
+    {
+        $pengajuan = DB::table('pengajuan')
+            ->join('mahasiswa', 'mahasiswa.id', '=', 'pengajuan.mahasiswa_id')
+            ->join('mata_kuliah', 'mata_kuliah.id', '=', 'pengajuan.mata_kuliah_id')
+            ->leftJoin('dosen', 'dosen.id', '=', 'mata_kuliah.dosen_id')
+            ->where('pengajuan.id', $id)
+            ->select(
+                'pengajuan.*',
+                'mahasiswa.nama as nama_mahasiswa',
+                'mahasiswa.nim',
+                'mahasiswa.prodi',
+                'mahasiswa.kelas',
+                'mahasiswa.angkatan',
+                'mata_kuliah.kode as kode_matkul',
+                'mata_kuliah.nama as nama_matkul',
+                'mata_kuliah.sks',
+                'dosen.nama as nama_dosen',
+                'dosen.nip as nip_dosen',
+                'dosen.jabatan as jabatan_dosen'
+            )
+            ->first();
+
+        abort_unless($pengajuan, 404);
+        $this->authorizePengajuanAccess($pengajuan);
+
+        if ($pengajuan->status !== 'Selesai') {
+            $role = session('role') ?? $this->deteksiRoleDariEmail(Auth::user()->email);
+            return $this->redirectBerdasarkanRole($role)
+                ->withErrors(['sertifikat' => 'Sertifikat asprak hanya tersedia jika pengajuan sudah berstatus Selesai.']);
+        }
+
+        $anggota = DB::table('anggota_pengajuan')->where('pengajuan_id', $id)->orderBy('id')->get();
+
+        return view('shared.sertifikat', compact('pengajuan', 'anggota'));
     }
 
     public function logout(Request $request)

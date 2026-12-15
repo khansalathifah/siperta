@@ -7,9 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body class="bg-[#F6F6F6] text-slate-800 font-['Plus_Jakarta_Sans']">
+<body class="bg-[#F6F6F6] text-slate-800 font-['Plus_Jakarta_Sans'] print:bg-white">
     <div class="min-h-screen md:flex">
-        <aside class="md:fixed md:inset-y-0 md:w-64 bg-[#163172] text-white p-6 flex flex-col">
+        <aside class="md:fixed md:inset-y-0 md:w-64 bg-[#163172] text-white p-6 flex flex-col print:hidden">
             <a href="{{ url('/') }}" class="text-2xl font-extrabold tracking-wide">
                 SIPERTA<span class="text-[#D6E4F0]">.</span>
             </a>
@@ -57,8 +57,8 @@
             </div>
         </aside>
 
-        <main class="w-full md:ml-64">
-            <header class="h-20 bg-white border-b border-slate-100 flex items-center justify-between px-6 md:px-10">
+        <main class="w-full md:ml-64 print:ml-0">
+            <header class="h-20 bg-white border-b border-slate-100 flex items-center justify-between px-6 md:px-10 print:hidden">
                 <div>
                     <p class="text-xs text-slate-400">Sistem Informasi Pengajuan Sertifikat Asisten Praktikum</p>
                     <h1 class="font-bold text-[#163172]">@yield('heading', 'Dashboard')</h1>
@@ -69,7 +69,7 @@
                 </div>
             </header>
 
-            <section class="p-6 md:p-10 max-w-7xl mx-auto">
+            <section class="p-6 md:p-10 max-w-7xl mx-auto print:p-0 print:max-w-none">
                 @if (session('success'))
                     <div class="mb-5 rounded-xl bg-green-50 text-green-700 px-4 py-3 text-sm">
                         {{ session('success') }}
